@@ -1,0 +1,17 @@
+# Secrets / local config — NEVER commit
+config.env
+*.bak.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# AgentCore local deploy artifacts (contain account id / ARNs / authorizer config)
+.bedrock_agentcore/
+.bedrock_agentcore.yaml
+
+# OS
+.DS_Store

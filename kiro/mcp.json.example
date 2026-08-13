@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agentcore-gateway": {
+      "url": "https://<GATEWAY_ID>.gateway.bedrock-agentcore.<AWS_REGION>.amazonaws.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <INBOUND_COGNITO_ACCESS_TOKEN>",
+        "mcp-protocol-version": "2025-11-25"
+      }
+    }
+  }
+}
