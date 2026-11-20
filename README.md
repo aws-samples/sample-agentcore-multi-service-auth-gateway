@@ -93,6 +93,7 @@ cp config.env.example config.env
 cd servers/internal-mcp-server
 agentcore configure --entrypoint src/main.py --protocol MCP --region <your-region> --disable-memory
 agentcore deploy
+cd ../..   # back to the repo root for the setup/ scripts
 ```
 
 Answer the prompts: agent name `internal_mcp_server` (letters/numbers/underscores only — no hyphens),
@@ -125,6 +126,7 @@ Creates the pool, a hosted domain (required for the token endpoint), a resource 
 cd servers/cicd-mcp-server
 agentcore configure --entrypoint src/main.py --protocol MCP --region <your-region> --disable-memory
 agentcore deploy
+cd ../..   # back to the repo root
 ```
 
 Same prompts as step 1, **except OAuth authorizer? `yes`**, then:
@@ -136,9 +138,9 @@ This is essential: the 2LO flow sends the runtime a machine-to-machine Bearer to
 validate it (CUSTOM_JWT against the M2M pool). If you deploy it with IAM instead, the 2LO target sync
 fails. Save the runtime ARN as `CICD_RUNTIME_ARN`.
 
-> **Checkpoint — you should now have exactly two runtimes.** Open the AgentCore console → **Runtime
-> resources** (or run `aws bedrock-agentcore-control list-agent-runtimes --region "$AWS_REGION"
-> --query 'agentRuntimes[].{name:agentRuntimeName,status:status,version:latestVersion}' --output table`).
+> **Checkpoint — you should now have exactly two runtimes.** Open the AgentCore console → **Agents**
+> (runtimes are listed there; or run `aws bedrock-agentcore-control list-agent-runtimes --region "$AWS_REGION"
+> --query 'agentRuntimes[].{name:agentRuntimeName,status:status,version:agentRuntimeVersion}' --output table`).
 > You should see **`internal_mcp_server`** (IAM inbound) and **`cicd_mcp_server`** (JWT/M2M inbound), both
 > `Ready`. That's the whole model: **two runtimes, one gateway, three targets** (GitHub is an external
 > MCP server, not a runtime you deploy). Redeploying a runtime bumps its *version* — it does not create an
@@ -216,7 +218,8 @@ the returned gateway id into `config.env` as `GATEWAY_ID`.
   bedrock-agentcore` (the SigV4 signing service; matches the runtime invocation host). Bare
   `GATEWAY_IAM_ROLE` is rejected for MCP-server targets.
 - The GitHub target uses implicit sync, so it shows **"Needs authorization"** on creation — the gateway
-  needs an admin OAuth consent to fetch and cache GitHub's tool schema. Open the target in the console
+  needs an admin OAuth consent to fetch and cache GitHub's tool schema. In the AgentCore console, open
+  **Resources → Gateways → multi-auth-gateway**, choose the GitHub target,
   and complete the GitHub consent so it reaches **Ready**. (The browser may end on a `localhost`
   "connection refused" page after consent — that is expected here, and the target still reaches **Ready**
   with its tools cached.) Alternative: **Method 2 — provide the tool schema upfront** at target creation
